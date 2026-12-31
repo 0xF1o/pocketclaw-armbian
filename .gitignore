@@ -1,0 +1,7 @@
+# Build output / images (published as release assets)
+out/
+*.img
+*.img.sha256
+build/work/
+.build/
+*.log

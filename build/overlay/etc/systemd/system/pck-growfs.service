@@ -1,0 +1,12 @@
+[Unit]
+Description=Grow rootfs to fill SD card
+After=local-fs.target
+ConditionPathExists=!/var/lib/pck-growfs.done
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '/usr/local/sbin/pck-growfs; touch /var/lib/pck-growfs.done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

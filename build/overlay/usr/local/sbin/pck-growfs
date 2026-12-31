@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+growpart /dev/mmcblk0 1 || exit 0
+resize2fs /dev/mmcblk0p1 || true

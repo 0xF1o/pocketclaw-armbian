@@ -1,0 +1,14 @@
+[Unit]
+Description=Generate SSH host keys if missing
+ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key
+ConditionPathIsReadWrite=/etc/ssh
+Before=ssh.service sshd.service sshd@.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target ssh.service

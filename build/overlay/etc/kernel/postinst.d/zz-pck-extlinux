@@ -1,0 +1,41 @@
+#!/bin/sh
+# Regenerate /boot/extlinux/extlinux.conf after an Armbian kernel install/upgrade.
+set -e
+ver="$1"
+[ -f "/boot/vmlinuz-$ver" ] || exit 0
+[ -f "/boot/initrd.img-$ver" ] || exit 0
+
+DTB="/boot/pck-dtb/tanix-c2-armbian.dtb"
+[ -f "$DTB" ] || exit 0
+
+kernels=$(ls -1 /boot/vmlinuz-*-current-sunxi64 2>/dev/null | sed 's|.*/vmlinuz-||' | sort -V || true)
+if [ -n "$kernels" ]; then
+    default_ver=$(printf '%s\n' "$kernels" | tail -n 1)
+else
+    default_ver="$ver"
+fi
+[ -f "/boot/initrd.img-$default_ver" ] || default_ver="$ver"
+
+prev_ver=$(printf '%s\n' "$kernels" | tail -n 2 | head -n 1)
+[ "$prev_ver" = "$default_ver" ] && prev_ver=""
+[ -n "$prev_ver" ] && [ -f "/boot/initrd.img-$prev_ver" ] || prev_ver=""
+
+{
+    echo "default debian"
+    echo "timeout 30"
+    echo "menu title PocketClaw (Armbian Linux)"
+    echo
+    echo "label debian"
+    echo "    kernel /boot/vmlinuz-$default_ver"
+    echo "    fdt $DTB"
+    echo "    initrd /boot/initrd.img-$default_ver"
+    echo "    append console=tty0 console=ttyS0,115200 root=LABEL=pckroot rootfstype=ext4 rw rootwait"
+    if [ -n "$prev_ver" ]; then
+        echo
+        echo "label prev"
+        echo "    kernel /boot/vmlinuz-$prev_ver"
+        echo "    fdt $DTB"
+        echo "    initrd /boot/initrd.img-$prev_ver"
+        echo "    append console=tty0 console=ttyS0,115200 root=LABEL=pckroot rootfstype=ext4 rw rootwait"
+    fi
+} > /boot/extlinux/extlinux.conf
