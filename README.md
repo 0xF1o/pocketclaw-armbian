@@ -4,6 +4,17 @@ Bootable Debian 13 (trixie) image for the openKylin PocketClaw (KICKPI TANIX-C2,
 Allwinner H618) built on Armbian's `sunxi64` kernel, with WiFi AP, Ethernet,
 HDMI/GPU, Bluetooth and delayed-load SWT6621S WiFi/BT DKMS modules.
 
+## Disclaimer
+
+This is an **experimental** community-built distribution image, provided
+**as-is**, without warranty of any kind, express or implied. It may contain
+bugs, brick or damage your device, corrupt data, overheat components, or fail
+to boot. Use it entirely **at your own risk**. The authors and maintainers
+accept no liability for any damage, data loss, or other consequences resulting
+from its use. This project is not affiliated with or endorsed by openKylin,
+KICKPI, Armbian, or Allwinner. Always back up your data and double-check the
+target device before flashing.
+
 ## Image contents
 
 - Debian 13 trixie arm64 rootfs
