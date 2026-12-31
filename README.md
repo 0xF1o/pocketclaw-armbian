@@ -86,3 +86,16 @@ at sector 8192 (label `pckroot`). Do not flash the partition separately.
   disables those features in `build.sh`.
 - Armbian kernel packages are updated via `apt`; `apt.armbian.com` is configured
   in the image and the kernel postinst hook rewrites extlinux.conf.
+
+## Links
+
+- https://moark.com/docs/pocketclaw/
+  Not much technical information there.
+  Also no recovery Image.
+- https://www.openkylin.top/
+  Its even printed on the device but it has no image that works.
+- https://www.kickpi.com/
+  Board vendor. Provides some old images on a publicly writeable onedrive folder...
+- https://armbian.com/
+  Knight in shining armour who saved me from this nightmare!
+  
