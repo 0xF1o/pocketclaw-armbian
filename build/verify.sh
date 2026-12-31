@@ -51,6 +51,28 @@ test -L "$MNT/etc/systemd/system/ssh.service.wants/pck-ssh-keygen.service"
 test -f "$MNT/etc/apt/sources.list.d/armbian.list"
 test -f "$MNT/usr/share/keyrings/armbian.gpg"
 
+echo "== graphics / audio / time / console"
+test -e "$MNT/usr/lib/aarch64-linux-gnu/libEGL.so.1"
+test -e "$MNT/usr/lib/aarch64-linux-gnu/libEGL_mesa.so.0"
+test -e "$MNT/usr/lib/aarch64-linux-gnu/libGLESv2.so.2"
+test -e "$MNT/usr/lib/aarch64-linux-gnu/dri/panfrost_dri.so"
+test -x "$MNT/usr/bin/aplay"
+test -f "$MNT/usr/lib/systemd/system/systemd-timesyncd.service"
+test -x "$MNT/usr/bin/setupcon"
+test -x "$MNT/usr/bin/loadkeys"
+test -f "$MNT/etc/default/keyboard"
+grep -q '^XKBLAYOUT="de"' "$MNT/etc/default/keyboard"
+test -f "$MNT/etc/default/console-setup"
+test -u "$MNT/usr/bin/ping"
+grep -q 'cma=256M' "$MNT/boot/extlinux/extlinux.conf"
+grep -q 'video=HDMI-A-1:1920x1080@60' "$MNT/boot/extlinux/extlinux.conf"
+for g in audio video render input plugdev; do
+    grep -q "^$g:.*pocketclaw" "$MNT/etc/group" || {
+        echo "pocketclaw missing from group: $g" >&2
+        exit 1
+    }
+done
+
 echo "== kernel / DKMS"
 KVER=$(basename "$(ls -1 "$MNT"/boot/vmlinuz-*-current-sunxi64 | tail -1)" | sed 's/^vmlinuz-//')
 echo "kernel: $KVER"

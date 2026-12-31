@@ -1,0 +1,8 @@
+# Linux console font config (same 8x16 cell size as the kernel default).
+ACTIVE_CONSOLES="/dev/tty[1-6]"
+CHARMAP="UTF-8"
+CODESET="guess"
+FONTFACE="Fixed"
+FONTSIZE="8x16"
+VIDEOMODE=""
+FONT=""

@@ -1,0 +1,6 @@
+# Console keyboard layout (applied by console-setup / setupcon).
+XKBMODEL="pc105"
+XKBLAYOUT="de"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"

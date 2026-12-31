@@ -11,7 +11,9 @@ apt-get install -y --no-install-recommends \
     openssh-server sudo iproute2 iputils-ping linux-base \
     locales tzdata less nano \
     dkms build-essential bluez wpasupplicant iw rfkill \
-    cloud-guest-utils e2fsprogs fdisk hostapd dnsmasq-base nftables
+    cloud-guest-utils e2fsprogs fdisk hostapd dnsmasq-base nftables \
+    libegl1 libegl-mesa0 libgles2 libgl1-mesa-dri alsa-utils \
+    systemd-timesyncd console-setup
 
 echo "[chroot] overlay (adds Armbian apt repo)"
 tar -C "$P/overlay" --no-same-owner -cf /tmp/pck-overlay.tar .
@@ -19,6 +21,10 @@ tar -C / --no-same-owner -xf /tmp/pck-overlay.tar
 rm -f /tmp/pck-overlay.tar
 chmod 600 /etc/hostapd/hostapd.conf
 chmod 755 /etc/nftables.conf /usr/local/sbin/pck-growfs /etc/kernel/postinst.d/zz-pck-extlinux
+
+# mke2fs -d does not copy file capabilities (security.capability xattrs),
+# so Debian's cap_net_raw ping would be unusable; use setuid instead.
+chmod u+s /usr/bin/ping
 
 echo "[chroot] Armbian kernel"
 apt-get update
@@ -40,13 +46,17 @@ locale-gen
 update-locale LANG=en_US.UTF-8
 usermod -s /usr/sbin/nologin root
 passwd -l root >/dev/null
+for g in audio video render input plugdev; do
+    getent group "$g" >/dev/null || groupadd "$g"
+done
 id -u pocketclaw >/dev/null 2>&1 || useradd -m -s /bin/bash pocketclaw
 echo 'pocketclaw:pocketclaw' | chpasswd
-usermod -aG sudo pocketclaw
+usermod -aG sudo,audio,video,render,input,plugdev pocketclaw
 
 echo "[chroot] services"
 systemctl enable ssh
-systemctl enable systemd-networkd systemd-resolved
+systemctl enable systemd-networkd systemd-resolved systemd-timesyncd
+systemctl enable console-setup keyboard-setup
 systemctl enable bluetooth hostapd pck-dnsmasq nftables pck-growfs pck-ssh-keygen swt6621s-wifi.timer
 rm -f /etc/systemd/system/ssh.service.wants/sshd-keygen.service \
       /etc/systemd/system/sshd.service.wants/sshd-keygen.service \

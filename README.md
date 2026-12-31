@@ -8,7 +8,7 @@ HDMI/GPU, Bluetooth and delayed-load SWT6621S WiFi/BT DKMS modules.
 
 - Debian 13 trixie arm64 rootfs
 - Armbian `linux-image/headers/dtbs-current-sunxi64` (latest from
-  `apt.armbian.com`, currently 6.18.x LTS) + custom TANIX-C2 DTB
+  `apt.armbian.com`) + custom TANIX-C2 DTB
 - Original 4 MiB SPL + U-Boot boot gap (from the PocketClaw card)
 - `/boot/extlinux/extlinux.conf`; kernel upgrades update it automatically
 - Ethernet via `sun50i-h616-internal-emac` + AC300 EPHY (interface name `end0`,
@@ -19,6 +19,14 @@ HDMI/GPU, Bluetooth and delayed-load SWT6621S WiFi/BT DKMS modules.
   + 20 s delayed-load timer
 - SSH: user `pocketclaw` / `pocketclaw` (sudo), root locked; host keys and
   `/etc/machine-id` are **not** baked into the image — generated on first boot
+- Time sync: `systemd-timesyncd` enabled so `apt` works on first boot
+- Console: German keyboard layout (`XKBLAYOUT="de"`, `console-setup`), fixed
+  8x16 font via `console-setup`; user in `audio,video,render,input,plugdev`
+- Graphics/audio userspace: Mesa EGL/GLES (`libegl1`, `libegl-mesa0`,
+  `libgles2`, `libgl1-mesa-dri`, Panfrost) and `alsa-utils`
+- Boot args: `cma=256M` (64 MiB default CMA breaks GBM/dumb buffers at 4K) and
+  `video=HDMI-A-1:1920x1080@60` (drop `video=` for 4K); `ping` is setuid since
+  `mke2fs -d` does not preserve file capabilities
 - First-boot growfs to fill the SD card
 - Legacy Debian-kernel fallback and debug/diagnostic hooks were removed
 
@@ -84,6 +92,8 @@ at sector 8192 (label `pckroot`). Do not flash the partition separately.
   sudo reboot
   ```
   This upgrades the Armbian kernel/headers/DTBs and rebuilds the SWT6621S DKMS modules.
+- Keyboard layout: edit `/etc/default/keyboard` (`XKBLAYOUT="de"`) and run
+  `sudo setupcon`, or change it in `/etc/default/keyboard` and reboot.
 
 ## Notes
 
