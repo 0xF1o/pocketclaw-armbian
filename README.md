@@ -77,6 +77,13 @@ at sector 8192 (label `pckroot`). Do not flash the partition separately.
   on first boot by `pck-ssh-keygen.service`.
 - Ethernet: plug cable, gets DHCP (`end0`); acts as uplink for the AP.
 - Root filesystem grows to fill the card on first boot via `pck-growfs.service`.
+- **Recommended:** once network access is available, install the latest updates
+  and reboot:
+  ```sh
+  sudo apt update && sudo apt upgrade
+  sudo reboot
+  ```
+  This upgrades the Armbian kernel/headers/DTBs and rebuilds the SWT6621S DKMS modules.
 
 ## Notes
 
