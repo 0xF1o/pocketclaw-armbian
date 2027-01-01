@@ -166,6 +166,7 @@
 			planes@100000 {
 				compatible = "allwinner,sun50i-h616-de33-planes";
 				reg = <0x100000 0x180000>;
+				iommus = <0x81 0x00>;
 				allwinner,plane-mapping = <0x0d>;
 				phandle = <0x0e>;
 			};
@@ -200,7 +201,7 @@
 				compatible = "allwinner,sun50i-h616-de33-mixer-0";
 				reg = <0x2a0000 0x20000 0x8140 0x40>;
 				reg-names = "display", "top";
-				clocks = <0x0d 0x01 0x0d 0x07>;
+				clocks = <0x0d 0x00 0x0d 0x07>;
 				clock-names = "bus", "mod";
 				resets = <0x0d 0x01>;
 				allwinner,planes = <0x0e>;
@@ -1468,11 +1469,11 @@
 		};
 
 		tcon-top@6510000 {
-			compatible = "allwinner,sun50i-h616-tcon-top", "allwinner,sun50i-h6-tcon-top";
+			compatible = "allwinner,sun50i-h616-tcon-top";
 			reg = <0x6510000 0x1000>;
-			clocks = <0x02 0x76 0x02 0x77>;
-			clock-names = "bus", "tcon-tv0";
-			clock-output-names = "tcon-top-tv0";
+			clocks = <0x02 0x76 0x02 0x77 0x02 0x7b 0x02 0x78>;
+			clock-names = "bus", "tcon-tv0", "tve0", "tcon-tv1";
+			clock-output-names = "tcon-top-tv0", "tcon-top-tv1";
 			resets = <0x02 0x35>;
 			#clock-cells = <0x01>;
 			phandle = <0x49>;
@@ -1506,10 +1507,22 @@
 						phandle = <0x47>;
 					};
 
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x203>;
+						phandle = <0x220>;
+					};
+
 					endpoint@2 {
 						reg = <0x02>;
 						remote-endpoint = <0x41>;
 						phandle = <0x4a>;
+					};
+
+					endpoint@3 {
+						reg = <0x03>;
+						remote-endpoint = <0x213>;
+						phandle = <0x221>;
 					};
 				};
 
@@ -1538,10 +1551,22 @@
 						phandle = <0x48>;
 					};
 
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x205>;
+						phandle = <0x222>;
+					};
+
 					endpoint@2 {
 						reg = <0x02>;
 						remote-endpoint = <0x44>;
 						phandle = <0x4b>;
+					};
+
+					endpoint@3 {
+						reg = <0x03>;
+						remote-endpoint = <0x215>;
+						phandle = <0x223>;
 					};
 				};
 
@@ -1555,6 +1580,12 @@
 						reg = <0x00>;
 						remote-endpoint = <0x45>;
 						phandle = <0x4c>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x217>;
+						phandle = <0x224>;
 					};
 				};
 
@@ -1619,6 +1650,48 @@
 				};
 			};
 		};
+		lcd-controller@6512000 {
+			compatible = "allwinner,sun50i-h616-tcon-lcd", "allwinner,sun8i-r40-tcon-lcd";
+			reg = <0x6512000 0x1000>;
+			interrupts = <0x00 0x41 0x04>;
+			clocks = <0x02 0x85 0x02 0x84>;
+			clock-names = "ahb", "tcon-ch0";
+			clock-output-names = "tcon-data-clock";
+			#clock-cells = <0x00>;
+			resets = <0x02 0x3e 0x02 0x3f>;
+			reset-names = "lcd", "lvds";
+			status = "disabled";
+			phandle = <0x200>;
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x00>;
+					phandle = <0x201>;
+
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x220>;
+						phandle = <0x203>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x222>;
+						phandle = <0x205>;
+					};
+				};
+
+				port@1 {
+					reg = <0x01>;
+					phandle = <0x202>;
+				};
+			};
+		};
 
 		lcd-controller@6515000 {
 			compatible = "allwinner,sun50i-h616-tcon-tv";
@@ -1663,6 +1736,53 @@
 						reg = <0x01>;
 						remote-endpoint = <0x4c>;
 						phandle = <0x45>;
+					};
+				};
+			};
+		};
+		lcd-controller@6516000 {
+			compatible = "allwinner,sun50i-h616-tcon-tv";
+			reg = <0x6516000 0x1000>;
+			interrupts = <0x00 0x43 0x04>;
+			clocks = <0x02 0x7a 0x49 0x01>;
+			clock-names = "ahb", "tcon-ch1";
+			resets = <0x02 0x37>;
+			reset-names = "lcd";
+			phandle = <0x210>;
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x00>;
+					phandle = <0x211>;
+
+					endpoint@0 {
+						reg = <0x00>;
+						remote-endpoint = <0x221>;
+						phandle = <0x213>;
+					};
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x223>;
+						phandle = <0x215>;
+					};
+				};
+
+				port@1 {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					reg = <0x01>;
+					phandle = <0x212>;
+
+					endpoint@1 {
+						reg = <0x01>;
+						remote-endpoint = <0x224>;
+						phandle = <0x217>;
 					};
 				};
 			};
