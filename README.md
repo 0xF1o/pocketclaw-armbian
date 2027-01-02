@@ -1,5 +1,7 @@
 # PocketClaw — Armbian hybrid image for KICKPI TANIX-C2
 
+![Tux the penguin sitting on a PocketClaw device](docs/hero.png)
+
 Bootable Debian 13 (trixie) image for the openKylin PocketClaw (KICKPI TANIX-C2,
 Allwinner H618) built on Armbian's `sunxi64` kernel, with WiFi AP, Ethernet,
 HDMI/GPU, Bluetooth and delayed-load SWT6621S WiFi/BT DKMS modules.
